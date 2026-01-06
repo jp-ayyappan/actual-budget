@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  actual-budget:
+    image: actualbudget/actual-server:latest
+    container_name: actual-budget
+    ports:
+      - "5006:5006"
+    volumes:
+      - actual-data:/data
+    environment:
+      # Optional: Set a custom port (default is 5006)
+      # PORT: 5006
+      # Optional: Set upload file size limit (in MB)
+      ACTUAL_UPLOAD_FILE_SYNC_SIZE_LIMIT_MB: 20
+      ACTUAL_UPLOAD_SYNC_ENCRYPTED_FILE_SYNC_SIZE_LIMIT_MB: 50
+      ACTUAL_UPLOAD_FILE_SIZE_LIMIT_MB: 20
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5006/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  actual-data:
+    driver: local
